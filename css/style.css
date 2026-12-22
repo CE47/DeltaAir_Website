@@ -254,6 +254,16 @@ h1,h2,h3{font-family:'Sora',sans-serif;line-height:1.12;letter-spacing:-.02em}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}}
 .note{padding:18px 22px;border-left:4px solid var(--red);background:#fff;border-radius:0 12px 12px 0;font-style:italic;color:var(--ink)!important;box-shadow:0 10px 30px rgba(5,15,36,.06)}
 
+.banner-cta{margin:56px 0 8px;border-radius:var(--r);overflow:hidden;box-shadow:0 30px 70px rgba(5,15,36,.2)}
+.banner-cta img{width:100%;height:auto;display:block}
+.enroll-grid{margin-top:34px;gap:26px}
+.enroll-card{position:relative;padding:34px 28px 28px;border-radius:var(--r);background:var(--bg);transition:transform .5s var(--ease),box-shadow .5s,background .4s}
+.enroll-card:hover{transform:translateY(-8px);box-shadow:0 26px 50px rgba(5,15,36,.14);background:#fff}
+.enroll-card h3{margin:14px 0 8px}
+.enroll-card p{margin:0;color:var(--muted)}
+.enroll-card a{color:var(--blue);font-weight:700}
+.enroll-num{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font:700 1.1rem 'Sora';box-shadow:0 10px 24px rgba(232,40,60,.35)}
+
 /* ---------- facilities ---------- */
 .fac-top{margin-bottom:30px}
 .big-fig{position:relative}
@@ -269,6 +279,7 @@ h1,h2,h3{font-family:'Sora',sans-serif;line-height:1.12;letter-spacing:-.02em}
 .fl em{font-style:normal;color:rgba(255,255,255,.7);font-size:.9rem}
 .fl em i{font:800 2.2rem 'Sora';font-style:normal;color:#fff}
 .carousel{margin-top:30px}
+.carousel:focus-visible{outline:2px solid var(--blue);outline-offset:6px;border-radius:12px}
 .slides{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 0 10px;cursor:grab}
 .slides::-webkit-scrollbar{display:none}
 .slides.drag{cursor:grabbing;scroll-snap-type:none}
@@ -335,6 +346,8 @@ h1,h2,h3{font-family:'Sora',sans-serif;line-height:1.12;letter-spacing:-.02em}
 .fb span b{display:block}.fb small{opacity:.85}
 .map{border-radius:var(--r);overflow:hidden;height:260px;box-shadow:0 20px 40px rgba(5,15,36,.15)}
 .map iframe{width:100%;height:100%;border:0}
+.map-link{display:inline-block;margin-top:12px;font-weight:700;color:var(--blue)}
+.map-link:hover{text-decoration:underline}
 .form{position:sticky;top:96px;background:#fff;padding:42px;border-radius:28px;box-shadow:0 40px 80px rgba(5,15,36,.18);border:1px solid #e8edf7;overflow:hidden}
 .form-glow{position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--red),var(--blue),var(--sky),var(--red));background-size:300% 100%;animation:shine 6s linear infinite}
 .form h3{margin:0 0 6px}

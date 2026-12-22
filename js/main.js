@@ -468,25 +468,78 @@
     if ([...sel.options].some(o => o.text === v)) sel.value = v;
   }));
 
-  /* ---------- carousel (drag + arrows) + lightbox ---------- */
-  const slides = $('#slides'); let dragging = false, moved = 0, sx = 0, sl = 0;
-  slides.addEventListener('pointerdown', e => { dragging = true; moved = 0; sx = e.clientX; sl = slides.scrollLeft; });
-  addEventListener('pointermove', e => {
-    if (!dragging) return; const d = e.clientX - sx; moved = Math.max(moved, Math.abs(d));
-    if (moved > 6) { slides.classList.add('drag'); slides.scrollLeft = sl - d; }
-  });
-  addEventListener('pointerup', () => { dragging = false; setTimeout(() => slides.classList.remove('drag'), 50); });
-  $('#prev').addEventListener('click', () => slides.scrollBy({ left: -slides.clientWidth * .6, behavior: 'smooth' }));
-  $('#next').addEventListener('click', () => slides.scrollBy({ left: slides.clientWidth * .6, behavior: 'smooth' }));
+  /* ---------- carousel (drag + arrows + keyboard) + lightbox ---------- */
+  let activeCarousel = null;
+  const visibility = new Map();
+  function recomputeActive() {
+    let best = null, bestRatio = 0;
+    visibility.forEach((ratio, car) => { if (ratio > bestRatio) { bestRatio = ratio; best = car; } });
+    activeCarousel = bestRatio > .5 ? best : null;
+  }
+  const carousels = $$('.carousel').map(car => {
+    const slides = $('.slides', car); if (!slides) return null;
+    let dragging = false, moved = 0, sx = 0, sl = 0;
+    slides.addEventListener('pointerdown', e => { dragging = true; moved = 0; sx = e.clientX; sl = slides.scrollLeft; });
+    addEventListener('pointermove', e => {
+      if (!dragging) return; const d = e.clientX - sx; moved = Math.max(moved, Math.abs(d));
+      if (moved > 6) { slides.classList.add('drag'); slides.scrollLeft = sl - d; }
+    });
+    addEventListener('pointerup', () => { dragging = false; setTimeout(() => slides.classList.remove('drag'), 50); });
+    const prev = $('.prev', car), next = $('.next', car);
+    const goPrev = () => slides.scrollBy({ left: -slides.clientWidth * .6, behavior: 'smooth' });
+    const goNext = () => slides.scrollBy({ left: slides.clientWidth * .6, behavior: 'smooth' });
+    if (prev) prev.addEventListener('click', goPrev);
+    if (next) next.addEventListener('click', goNext);
+    car._moved = () => moved;
+    car.setAttribute('tabindex', car.getAttribute('tabindex') || '0');
+    car.addEventListener('mouseenter', () => activeCarousel = car);
+    car.addEventListener('focusin', () => activeCarousel = car);
+    visibility.set(car, 0);
+    const steps = Array.from({ length: 21 }, (_, i) => i / 20);
+    new IntersectionObserver(es => es.forEach(e => {
+      visibility.set(car, e.isIntersecting ? e.intersectionRatio : 0);
+      recomputeActive();
+    }), { threshold: steps }).observe(car);
+    return { car, goPrev, goNext };
+  }).filter(Boolean);
+
   const lb = $('#lightbox'), lbImg = $('img', lb), lbCap = $('figcaption', lb);
-  $$('.g').forEach(g => g.addEventListener('click', () => {
-    if (moved > 6) return;
-    lbImg.src = g.dataset.src; lbImg.alt = g.dataset.cap; lbCap.textContent = g.dataset.cap;
+  let lbItems = [], lbIndex = -1;
+  function openLightbox(g) {
+    lbItems = [...g.closest('.slides').querySelectorAll('.g')];
+    lbIndex = lbItems.indexOf(g);
+    showLightboxItem();
     lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false');
+  }
+  function showLightboxItem() {
+    const g = lbItems[lbIndex];
+    lbImg.src = g.dataset.src; lbImg.alt = g.dataset.cap; lbCap.textContent = g.dataset.cap;
+  }
+  function lbStep(dir) {
+    if (!lbItems.length) return;
+    lbIndex = (lbIndex + dir + lbItems.length) % lbItems.length;
+    showLightboxItem();
+  }
+  $$('.g').forEach(g => g.addEventListener('click', () => {
+    const car = g.closest('.carousel');
+    if (car && car._moved && car._moved() > 6) return;
+    openLightbox(g);
   }));
-  const closeLb = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); };
+  const closeLb = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); lbItems = []; lbIndex = -1; };
   lb.addEventListener('click', e => { if (e.target !== lbImg) closeLb(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+  addEventListener('keydown', e => {
+    if (lb.classList.contains('open')) {
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); lbStep(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); lbStep(1); }
+      return;
+    }
+    if (!activeCarousel) return;
+    const entry = carousels.find(c => c.car === activeCarousel);
+    if (!entry) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); entry.goPrev(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); entry.goNext(); }
+  });
 
   /* ---------- click-to-load YouTube ---------- */
   $$('.video').forEach(v => v.addEventListener('click', () => {
