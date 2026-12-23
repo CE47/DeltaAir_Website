@@ -341,6 +341,11 @@ h1,h2,h3{font-family:'Sora',sans-serif;line-height:1.12;letter-spacing:-.02em}
 .office p{margin:0 0 4px;color:var(--ink)}
 .office a{color:var(--blue);font-weight:600;text-decoration:none}
 .office a:hover{text-decoration:underline}
+.chat-links{display:flex;gap:10px;margin-top:14px}
+.chat-link{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:30px;font-weight:700;font-size:.88rem;text-decoration:none!important;transition:transform .3s,box-shadow .3s}
+.chat-link:hover{transform:translateY(-3px)}
+.chat-link.wa{background:#25d366;color:#fff;box-shadow:0 10px 22px rgba(37,211,102,.35)}
+.chat-link.vb{background:#7360f2;color:#fff;box-shadow:0 10px 22px rgba(115,96,242,.35)}
 .fb{display:flex;align-items:center;gap:16px;padding:20px 24px;border-radius:var(--r);background:#1877f2;color:#fff;text-decoration:none;margin-bottom:18px;transition:transform .3s,box-shadow .3s}
 .fb:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(24,119,242,.4)}
 .fb span b{display:block}.fb small{opacity:.85}

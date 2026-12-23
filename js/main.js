@@ -86,15 +86,20 @@
 
   /* ---------- hero: typewriter + flight path ---------- */
   function startHero() {
-    const words = ['Private Pilot', 'Commercial Pilot', 'Instrument-Rated Pilot', 'Flight Instructor', 'Aircraft Maintenance Technician', 'Avionics Technician'];
-    const el = $('#typed');
-    if (reduce) { el.textContent = words[0]; }
+    const words = ['Private Pilot', 'Commercial Pilot', 'Instrument-Rated Pilot', 'Flight Instructor', 'Multi-engine Pilot', 'Airline Transport Pilot'];
+    const article = w => /^[aeiou]/i.test(w) ? 'an' : 'a';
+    const el = $('#typed'), artEl = $('#typedArt');
+    if (reduce) { el.textContent = words[0]; if (artEl) artEl.textContent = article(words[0]); }
     else {
       let w = 0, c = words[0].length, del = false;
+      if (artEl) artEl.textContent = article(words[0]);
       (function loop() {
         let delay = 70;
         if (!del) { c++; if (c >= words[w].length) { c = words[w].length; del = true; delay = 1700; } }
-        else { c--; delay = 35; if (c <= 0) { c = 0; del = false; w = (w + 1) % words.length; delay = 250; } }
+        else {
+          c--; delay = 35;
+          if (c <= 0) { c = 0; del = false; w = (w + 1) % words.length; delay = 250; if (artEl) artEl.textContent = article(words[w]); }
+        }
         el.textContent = words[w].slice(0, c) || '\u00A0';
         setTimeout(loop, delay);
       })();
